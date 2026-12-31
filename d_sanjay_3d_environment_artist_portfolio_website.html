@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D. Sanjay — 3D Environment Artist & Lighting Specialist</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Oswald -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Oswald', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#0b0f17',
+              navy: '#141b29',
+              amber: '#f59e0b',
+              gold: '#d97706',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom cinematic dark gradient background & subtle glows */
+    body {
+      background: linear-gradient(145deg, #0b0f19 0%, #0f1422 50%, #111827 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-glow-top {
+      position: fixed;
+      top: -180px;
+      left: -120px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(217, 119, 6, 0.14) 0%, rgba(11, 15, 23, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-glow-bottom {
+      position: fixed;
+      bottom: -220px;
+      right: -120px;
+      width: 650px;
+      height: 650px;
+      background: radial-gradient(circle, rgba(30, 58, 138, 0.18) 0%, rgba(11, 15, 23, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glassmorphic Card */
+    .glass-card {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 18px rgba(245, 158, 11, 0.08);
+    }
+
+    /* Gold gradient text accent */
+    .text-gold-gradient {
+      background: linear-gradient(90deg, #fde68a 0%, #fbbf24 50%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Active filter button */
+    .filter-btn.active {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      color: #0b0f17;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    /* Modal transitions */
+    #project-modal {
+      transition: opacity 0.25s ease;
+    }
+    #project-modal.hidden {
+      pointer-events: none;
+      opacity: 0;
+    }
+    #project-modal:not(.hidden) {
+      pointer-events: auto;
+      opacity: 1;
+    }
+
+    /* Modal Tab active state */
+    .modal-tab.active {
+      color: #f59e0b;
+      border-bottom-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    /* Toast notification */
+    #toast {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body class="antialiased relative">
+
+  <!-- Ambient Background Glows -->
+  <div class="bg-glow-top"></div>
+  <div class="bg-glow-bottom"></div>
+
+  <!-- ================= STICKY TOP NAVIGATION ================= -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-[#0b0f17]/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#home" class="font-display text-2xl font-bold tracking-wider text-white flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_10px_#f59e0b]"></span>
+        D. SANJAY
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+        <a href="#projects" class="hover:text-amber-400 transition">Projects</a>
+        <a href="#skills" class="hover:text-amber-400 transition">Skills</a>
+        <a href="#about" class="hover:text-amber-400 transition">About</a>
+        <a href="#contact" class="hover:text-amber-400 transition">Contact</a>
+      </nav>
+
+      <!-- Resume CTA + Mobile Menu Button -->
+      <div class="flex items-center gap-3">
+        <a href="#contact" onclick="showToast('Tip: Attach your exported PDF resume link here!')" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-[#0b0f17] transition shadow-lg shadow-amber-500/20">
+          <i class="fa-solid fa-file-arrow-down"></i>
+          <span>View Resume</span>
+        </a>
+        <button id="mobile-menu-btn" aria-label="Toggle menu" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-[#0b0f17]/95 px-4 py-4 space-y-3 text-sm font-medium text-slate-200">
+      <a href="#projects" class="block py-1.5 hover:text-amber-400">Projects</a>
+      <a href="#skills" class="block py-1.5 hover:text-amber-400">Skills</a>
+      <a href="#about" class="block py-1.5 hover:text-amber-400">About</a>
+      <a href="#contact" class="block py-1.5 hover:text-amber-400">Contact</a>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- ================= HERO SECTION ================= -->
+    <section id="home" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24 sm:pt-28 sm:pb-32">
+      <div class="max-w-4xl">
+        <!-- Role Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs font-semibold tracking-widest uppercase mb-6">
+          <i class="fa-solid fa-cube text-[11px]"></i>
+          3D Environment Artist &amp; Lighting Specialist • UE5
+        </div>
+
+        <!-- Big Bold Name -->
+        <h1 class="font-display text-6xl sm:text-7xl lg:text-8xl font-bold tracking-tight text-white leading-[1.02]">
+          D. <span class="text-gold-gradient">SANJAY</span>
+        </h1>
+
+        <!-- 2-Line Intro -->
+        <p class="mt-6 text-lg sm:text-xl text-slate-300 max-w-2xl leading-relaxed">
+          Real-time outdoor and interior environments crafted in Unreal Engine 5, Autodesk Maya, and Substance 3D Painter. Focused on moody lighting, 4K trim sheets, and game-ready optimization.
+        </p>
+
+        <!-- Primary Buttons -->
+        <div class="mt-9 flex flex-wrap items-center gap-4">
+          <a href="#projects" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-[#0b0f17] font-semibold text-sm sm:text-base transition shadow-lg shadow-amber-500/25">
+            <span>Explore Works</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a href="#contact" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 hover:border-amber-500/40 text-white font-medium text-sm sm:text-base transition">
+            <i class="fa-regular fa-envelope"></i>
+            <span>Contact Me</span>
+          </a>
+        </div>
+
+        <!-- Software Tags -->
+        <div class="mt-12 flex flex-wrap items-center gap-2.5">
+          <span class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 border border-white/10 text-slate-300">Unreal Engine 5</span>
+          <span class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 border border-white/10 text-slate-300">Autodesk Maya</span>
+          <span class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 border border-white/10 text-slate-300">Substance 3D Painter</span>
+          <span class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 border border-white/10 text-slate-300">Lumen GI</span>
+          <span class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 border border-white/10 text-slate-300">DaVinci Resolve</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FEATURED WORKS / PROJECTS ================= -->
+    <section id="projects" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <p class="text-xs font-semibold tracking-widest uppercase text-amber-400 mb-2">Portfolio Showcase</p>
+          <h2 class="font-display text-4xl sm:text-5xl font-bold text-white tracking-wide">Featured Works</h2>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
+          <button class="filter-btn active px-4 py-2 rounded-lg text-xs sm:text-sm border border-white/10 bg-white/5 text-slate-300 hover:text-white transition" data-filter="all">
+            All (4)
+          </button>
+          <button class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm border border-white/10 bg-white/5 text-slate-300 hover:text-white transition" data-filter="solo">
+            Original Solo (2)
+          </button>
+          <button class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm border border-white/10 bg-white/5 text-slate-300 hover:text-white transition" data-filter="lighting">
+            Lighting &amp; Placement (2)
+          </button>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-7">
+
+        <!-- 1. Yaksha Forest -->
+        <article class="project-card glass-card rounded-2xl overflow-hidden cursor-pointer group flex flex-col" data-category="solo" data-project="yaksha" onclick="openProjectModal('yaksha')">
+          <div class="relative h-60 sm:h-64 w-full overflow-hidden border-b border-white/10 bg-[#0d121d]">
+            <img src="images/yaksha forest/HighresScreenshot00002.png" alt="Yaksha Forest UE5 Environment" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#1b2a1e] via-[#0f1a14] to-[#0b0f19]">
+              <i data-lucide="trees" class="w-12 h-12 text-amber-400/80 mb-3"></i>
+              <span class="font-display text-lg tracking-widest uppercase text-white/90">Yaksha Forest</span>
+              <span class="text-xs text-amber-200/80 mt-1.5 px-3 py-1 rounded-full bg-black/40 border border-white/10">images/yaksha forest/</span>
+            </div>
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0f19]/80 via-transparent to-transparent"></div>
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 backdrop-blur-sm border border-amber-400/40 text-amber-300">
+              Original Solo Project
+            </span>
+            <span class="absolute top-4 right-4 text-xs text-white/80 font-medium bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-sm">01</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-4 mb-2">
+              <h3 class="font-display text-2xl font-bold text-white group-hover:text-amber-400 transition">Yaksha Forest</h3>
+              <i data-lucide="arrow-up-right" class="w-5 h-5 text-amber-400 mt-1 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+            </div>
+            <p class="text-xs font-medium text-slate-400 mb-3">UE5 • Autodesk Maya • Substance 3D Painter</p>
+            <p class="text-sm text-slate-300 leading-relaxed flex-1">
+              Real-time morning forest environment with a modular rustic cabin, custom hero trees (8,420 tris), 4K bamboo trim sheet, and volumetric fog at 60 FPS.
+            </p>
+            <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-amber-400 font-semibold">
+              <span>View 4-Part Breakdown</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. The Room -->
+        <!-- 2. The Room -->
+        <article class="project-card glass-card rounded-2xl overflow-hidden cursor-pointer group flex flex-col" data-category="solo" data-project="room" onclick="openProjectModal('room')">
+          <div class="relative h-60 sm:h-64 w-full overflow-hidden border-b border-white/10 bg-[#0d121d]">
+            <img src="images/room/bedroom.jpg" alt="The Room — Night-Time Bedroom Interior" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#161925] via-[#0d111a] to-[#0b0f19]">
+              <i data-lucide="moon" class="w-12 h-12 text-amber-300/85 mb-3"></i>
+              <span class="font-display text-lg tracking-widest uppercase text-white/90">The Room</span>
+              <span class="text-xs text-amber-200/80 mt-1.5 px-3 py-1 rounded-full bg-black/40 border border-white/10">images/room/bedroom.jpg</span>
+            </div>
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0f19]/80 via-transparent to-transparent"></div>
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500/20 backdrop-blur-sm border border-amber-400/40 text-amber-300">
+              Original Solo Project
+            </span>
+            <span class="absolute top-4 right-4 text-xs text-white/80 font-medium bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-sm">02</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-4 mb-2">
+              <h3 class="font-display text-2xl font-bold text-white group-hover:text-amber-400 transition">The Room</h3>
+              <i data-lucide="arrow-up-right" class="w-5 h-5 text-amber-400 mt-1 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+            </div>
+            <p class="text-xs font-medium text-slate-400 mb-3">UE5 • Autodesk Maya • Substance 3D Painter</p>
+            <p class="text-sm text-slate-300 leading-relaxed flex-1">
+              Modern night-time bedroom interior contrasting cool window moonlight against warm indoor bedside and task lamps with custom PBR &amp; packed ORM shaders.
+            </p>
+            <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-amber-400 font-semibold">
+              <span>View 4-Part Breakdown</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Alien Landscape -->
+        <article class="project-card glass-card rounded-2xl overflow-hidden cursor-pointer group flex flex-col" data-category="lighting" data-project="alien" onclick="openProjectModal('alien')">
+          <div class="relative h-60 sm:h-64 w-full overflow-hidden border-b border-white/10 bg-[#0d121d]">
+            <img src="images/alien/01.jpg" alt="Alien Landscape Sci-Fi Canyon" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#271b13] via-[#161215] to-[#0f141e]">
+              <i data-lucide="globe" class="w-12 h-12 text-sky-400/85 mb-3"></i>
+              <span class="font-display text-lg tracking-widest uppercase text-white/90">Alien Landscape</span>
+              <span class="text-xs text-sky-200/80 mt-1.5 px-3 py-1 rounded-full bg-black/40 border border-white/10">images/alien/01.jpg</span>
+            </div>
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0f19]/80 via-transparent to-transparent"></div>
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-[11px] font-semibold bg-sky-500/20 backdrop-blur-sm border border-sky-400/40 text-sky-300">
+              Lighting &amp; Placement
+            </span>
+            <span class="absolute top-4 right-4 text-xs text-white/80 font-medium bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-sm">03</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-4 mb-2">
+              <h3 class="font-display text-2xl font-bold text-white group-hover:text-amber-400 transition">Alien Landscape</h3>
+              <i data-lucide="arrow-up-right" class="w-5 h-5 text-amber-400 mt-1 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+            </div>
+            <p class="text-xs font-medium text-slate-400 mb-3">Unreal Engine 5 (External 3D Assets)</p>
+            <p class="text-sm text-slate-300 leading-relaxed flex-1">
+              Sci-fi desert canyon environment focused on lighting, composition, and asset placement—framing monoliths and a ringed planet through a sunlit cave.
+            </p>
+            <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-amber-400 font-semibold">
+              <span>View 4-Part Breakdown</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. The Last Hydrant -->
+        <article class="project-card glass-card rounded-2xl overflow-hidden cursor-pointer group flex flex-col" data-category="lighting" data-project="hydrant" onclick="openProjectModal('hydrant')">
+          <div class="relative h-60 sm:h-64 w-full overflow-hidden border-b border-white/10 bg-[#0d121d]">
+            <img src="images/hydrant/01.jpg" alt="The Last Hydrant Urban Night Alley" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#0c171b] via-[#121016] to-[#0b0f19]">
+              <i data-lucide="building-2" class="w-12 h-12 text-teal-400/85 mb-3"></i>
+              <span class="font-display text-lg tracking-widest uppercase text-white/90">The Last Hydrant</span>
+              <span class="text-xs text-teal-200/80 mt-1.5 px-3 py-1 rounded-full bg-black/40 border border-white/10">images/hydrant/01.jpg</span>
+            </div>
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0f19]/80 via-transparent to-transparent"></div>
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-[11px] font-semibold bg-teal-500/20 backdrop-blur-sm border border-teal-400/40 text-teal-300">
+              Lighting &amp; Set Dressing
+            </span>
+            <span class="absolute top-4 right-4 text-xs text-white/80 font-medium bg-black/40 px-2 py-0.5 rounded-md backdrop-blur-sm">04</span>
+          </div>
+          <div class="p-6 flex-1 flex flex-col">
+            <div class="flex items-start justify-between gap-4 mb-2">
+              <h3 class="font-display text-2xl font-bold text-white group-hover:text-amber-400 transition">The Last Hydrant</h3>
+              <i data-lucide="arrow-up-right" class="w-5 h-5 text-amber-400 mt-1 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition"></i>
+            </div>
+            <p class="text-xs font-medium text-slate-400 mb-3">Unreal Engine 5 (External 3D Assets)</p>
+            <p class="text-sm text-slate-300 leading-relaxed flex-1">
+              Post-rain urban night alley contrasting a cool teal streetlamp key light, warm curb glow, graffiti wall, and low-roughness puddle reflections.
+            </p>
+            <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs text-amber-400 font-semibold">
+              <span>View 4-Part Breakdown</span>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ================= TECHNICAL SKILLS & PIPELINE ================= -->
+    <section id="skills" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/10">
+      <p class="text-xs font-semibold tracking-widest uppercase text-amber-400 mb-2">Capabilities</p>
+      <h2 class="font-display text-4xl sm:text-5xl font-bold text-white tracking-wide mb-10">Technical Skills &amp; Pipeline</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4">
+            <i class="fa-solid fa-gamepad text-lg"></i>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-white mb-2">3D &amp; Game Engines</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Unreal Engine 5 (Lumen GI, Volumetric Fog, Sequencer, Material Graphs) and Autodesk Maya.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4">
+            <i class="fa-solid fa-layer-group text-lg"></i>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-white mb-2">Texturing &amp; Shading</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Substance 3D Painter, PBR workflows (Base Color, Normal, Roughness, Packed ORM), 4K Trim Sheets, and Material Instances.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4">
+            <i class="fa-solid fa-mountain-sun text-lg"></i>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-white mb-2">Environment Art</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Modular modeling, foliage creation (Two-Sided SSS &amp; wind shaders), level dressing, asset placement, and 60 FPS optimization.
+          </p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4">
+            <i class="fa-solid fa-lightbulb text-lg"></i>
+          </div>
+          <h3 class="font-display text-xl font-semibold text-white mb-2">Lighting &amp; Look Dev</h3>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Key/fill/accent lighting, mood &amp; atmosphere, warm vs. cool color contrast, and wet/low-light specular response.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ABOUT & EDUCATION ================= -->
+    <section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-white/10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Education Card -->
+        <div class="lg:col-span-7 glass-card rounded-2xl p-8">
+          <p class="text-xs font-semibold tracking-widest uppercase text-amber-400 mb-2">Background</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-6">About &amp; Education</h2>
+          <p class="text-slate-300 leading-relaxed mb-6">
+            I am <strong class="text-white">Domalapalli Sanjay</strong>, a Game Art &amp; Design undergraduate specializing in real-time 3D environments and cinematic lighting in Unreal Engine 5. I focus on clean modular pipelines, optimized trim sheets, and atmospheric storytelling.
+          </p>
+          <div class="rounded-xl bg-white/5 border border-white/10 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <h3 class="font-display text-xl font-semibold text-white">B.A. (Hons.) in Game Art &amp; Design (Year 4)</h3>
+            </div>
+            <p class="text-sm text-slate-300">Backstage Pass Gaming Institute, Hyderabad, Telangana, India</p>
+          </div>
+        </div>
+
+        <!-- Key Strengths Card -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-8">
+          <p class="text-xs font-semibold tracking-widest uppercase text-amber-400 mb-2">Studio Mindset</p>
+          <h3 class="font-display text-2xl sm:text-3xl font-bold text-white mb-6">Key Strengths</h3>
+          <ul class="space-y-4 text-sm sm:text-base text-slate-300">
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-amber-400 mt-1"></i>
+              <span>Clean UV packing, texel density discipline, and draw-call optimization.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-amber-400 mt-1"></i>
+              <span>Strong eye for cinematic lighting, color contrast, and silhouette readability.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <i class="fa-solid fa-check text-amber-400 mt-1"></i>
+              <span>Fast learner adaptable to AAA modular pipelines and feedback iterations.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTACT & FOOTER ================= -->
+    <footer id="contact" class="border-t border-white/10 bg-[#080b11]/90">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-8">
+          <div>
+            <p class="text-xs font-semibold tracking-widest uppercase text-amber-400 mb-2">Get In Touch</p>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-3">Let's build something memorable.</h2>
+            <div class="space-y-1.5 text-sm text-slate-300">
+              <p><i class="fa-regular fa-envelope text-amber-400 w-5"></i> sanjayd262005@gmail.com</p>
+              <p><i class="fa-solid fa-phone text-amber-400 w-5"></i> +91-9959218735</p>
+              <p><i class="fa-solid fa-location-dot text-amber-400 w-5"></i> Hyderabad, Telangana, India</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="copyEmail()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0b0f17] font-semibold text-sm transition shadow-lg shadow-amber-500/20">
+              <i class="fa-regular fa-copy"></i>
+              <span>Copy Email</span>
+            </button>
+            <a href="https://www.linkedin.com/in/sanjay-domalapalli-aab7b6392" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 hover:border-amber-500/40 text-white font-medium text-sm transition">
+              <i class="fa-brands fa-linkedin text-sky-400"></i>
+              <span>LinkedIn</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+          <span>© 2026 D. Sanjay — 3D Environment Artist &amp; Lighting Specialist</span>
+          <span>Hyderabad, India</span>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- ================= PROJECT BREAKDOWN MODAL ================= -->
+  <div id="project-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-4xl max-h-[92vh] rounded-2xl overflow-hidden flex flex-col border border-white/15 bg-[#0f1522] shadow-2xl">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-white/10 flex items-start justify-between gap-4 bg-[#0b0f19]/90 shrink-0">
+        <div>
+          <span id="modal-badge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-1.5">Badge</span>
+          <h3 id="modal-title" class="font-display text-2xl sm:text-3xl font-bold text-white">Project Title</h3>
+          <p id="modal-tools" class="text-xs text-slate-400 mt-0.5">Tools</p>
+        </div>
+        <button onclick="closeProjectModal()" aria-label="Close modal" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Modal Content -->
+      <div class="overflow-y-auto flex-1">
+        <!-- Main Project Image & Thumbnail Strip -->
+        <div class="p-4 sm:p-6 pb-2 bg-[#0b0f19]/50 border-b border-white/10">
+          <div class="relative w-full h-56 sm:h-72 rounded-xl overflow-hidden border border-white/10 bg-[#0d121d]">
+            <img id="modal-main-image" src="" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('modal-image-fallback').classList.remove('hidden');" />
+            <div id="modal-image-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#161e2e] to-[#0b0f19]">
+              <i data-lucide="image" class="w-10 h-10 text-amber-400/70 mb-2"></i>
+              <span id="modal-fallback-text" class="text-sm text-slate-300">Drop render in folder</span>
+            </div>
+          </div>
+
+          <!-- Project Gallery Thumbnails -->
+          <div id="modal-gallery" class="mt-3 grid grid-cols-3 gap-3">
+            <!-- Populated dynamically via JS; missing images auto-hide -->
+          </div>
+        </div>
+
+        <!-- Modal Tabs -->
+        <div id="modal-tabs" class="flex overflow-x-auto border-b border-white/10 bg-[#0d121d] px-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <!-- Modal Tab Body -->
+        <div id="modal-body" class="p-6 text-slate-200 leading-relaxed space-y-4">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-10 opacity-0 pointer-events-none px-4 py-3 rounded-xl bg-amber-500 text-[#0b0f17] font-semibold text-sm shadow-xl flex items-center gap-2">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-text">Email copied!</span>
+  </div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    // Initialize Lucide icons
+    if (typeof lucide !== 'undefined') {
+      lucide.createIcons();
+    }
+
+    // Structured breakdown data for all 4 projects
+    const PROJECTS = {
+      yaksha: {
+        folder: "images/yaksha forest",
+        heroImage: "images/yaksha forest/HighresScreenshot00002.png",
+        gallery: [
+          "images/yaksha forest/HighresScreenshot00002.png",
+          "images/yaksha forest/HighresScreenshot00001.png",
+          "images/yaksha forest/HighresScreenshot00000.png"
+        ],
+        title: "Yaksha Forest",
+        badge: "Original Solo Project",
+        badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+        tools: "Unreal Engine 5 • Autodesk Maya • Substance 3D Painter",
+        tabs: [
+          {
+            label: "Overview",
+            heading: "Real-Time Morning Forest Environment",
+            content: "A real-time outdoor environment featuring a modular rustic cabin framed by custom hero trees, layered canopy, and volumetric morning fog.",
+            bullets: [
+              "Target Performance: Smooth real-time 60 FPS gameplay budget.",
+              "End-to-End Pipeline: Modeled in Maya, textured in Substance 3D Painter, assembled in UE5.",
+              "Composition: Foreground trees frame the rustic cabin as the primary focal point."
+            ]
+          },
+          {
+            label: "Pipeline / Workflow",
+            heading: "Game-Ready Foliage & Modular Assembly",
+            content: "Custom sculpted trunks and foliage clusters built for realistic light transmission and wind motion without hurting frame rate.",
+            bullets: [
+              "Hero Tree Budget: 8,420 triangles with UV-packed bark texture atlas.",
+              "Ground Shrubs: 520 triangles per cluster for dense shoreline coverage.",
+              "Blockout to Final: Modular cabin pieces snapped cleanly to grid."
+            ]
+          },
+          {
+            label: "Materials / Lighting",
+            heading: "Master Foliage Shader & Lumen GI",
+            content: "Warm morning directional sunlight combined with dynamic bounce lighting grounds the cabin inside the forest valley.",
+            bullets: [
+              "UE5 Foliage Shader: Two-Sided Subsurface Scattering (SSS) and wind vertex displacement.",
+              "Lumen GI: Real-time global illumination through the layered canopy.",
+              "Volumetric Fog: Morning mist separates foreground, midground, and background."
+            ]
+          },
+          {
+            label: "Optimization / Details",
+            heading: "4K Bamboo Trim Sheet & Water",
+            content: "Baked high-poly bamboo strips onto a single reusable 4K texture plane (Albedo, Normal, Roughness) to eliminate unique UV sets per prop.",
+            bullets: [
+              "Consistent texel density across modular cabin walls and beams.",
+              "Significantly reduces draw calls and VRAM memory footprint.",
+              "Water Surface: Reflective ripples mirror surrounding trees and shoreline grass."
+            ]
+          }
+        ]
+      },
+      room: {
+        folder: "images/room",
+        heroImage: "images/room/bedroom.jpg",
+        gallery: [
+          "images/room/bedroom.jpg",
+          "images/room/material.jpg"
+        ],
+        title: "The Room",
+        badge: "Original Solo Project",
+        badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+        tools: "Unreal Engine 5 • Autodesk Maya • Substance 3D Painter",
+        tabs: [
+          {
+            label: "Overview",
+            heading: "Night-Time Modern Bedroom Interior",
+            content: "A real-time interior built in UE5 focused on moody storytelling through cool window moonlight contrasted against warm indoor lamps.",
+            bullets: [
+              "Design Approach: Clean, minimal dark tone with calm night-time atmosphere.",
+              "Material Palette: Textured wall panels, curtains, bedding, wood, and gold accents.",
+              "Goal: Realistic low-light depth and strong focal hierarchy."
+            ]
+          },
+          {
+            label: "Pipeline / Workflow",
+            heading: "Resting & Workspace Storytelling Zones",
+            content: "The bedroom is divided into two distinct functional zones to guide the viewer's eye naturally across the frame.",
+            bullets: [
+              "Resting Zone: Soft fabric folds on bedding and curtains, gold accent pillows, warm bedside lamp.",
+              "Workspace Zone: Clean hard-surface desk and chair, focused task lamp pool, modular shelves.",
+              "Beveled edges across furniture catch soft rim highlights in low light."
+            ]
+          },
+          {
+            label: "Materials / Lighting",
+            heading: "Cool Moonlight vs. Warm Lamps",
+            content: "Authored custom PBR texture sets and paired them with contrasting temperature lighting.",
+            bullets: [
+              "Cool Key Light: Blue moonlight pouring through the window across curtains.",
+              "Warm Accent: Bedside and desk lamps create cozy pockets of amber contrast.",
+              "Balanced roughness values separate matte walls from glossy wood and metal."
+            ]
+          },
+          {
+            label: "Optimization / Details",
+            heading: "Packed ORM & Material Instances",
+            content: "Linked textures through a master material in Unreal Engine 5 for rapid look-dev tweaks and clean shader cost.",
+            bullets: [
+              "Maps Used: Base Color, Normal, Roughness, and packed ORM maps.",
+              "Master Material: Adjustable color tint and roughness parameters.",
+              "Clean instruction count keeping real-time low-light performance efficient."
+            ]
+          }
+        ]
+      },
+      alien: {
+        folder: "images/alien",
+        heroImage: "images/alien/01.jpg",
+        gallery: [
+          "images/alien/01.jpg",
+          "images/alien/02.jpg",
+          "images/alien/03.jpg"
+        ],
+        title: "Alien Landscape",
+        badge: "Lighting, Composition & Placement",
+        badgeClass: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+        tools: "Unreal Engine 5 (External 3D Assets)",
+        tabs: [
+          {
+            label: "Overview",
+            heading: "Sci-Fi Desert Canyon Scene",
+            content: "Using external 3D assets, I led lighting, composition, and asset placement in Unreal Engine 5 to build a monumental alien vista.",
+            bullets: [
+              "Role: Scene assembly, rock/monolith placement, camera framing, and lighting.",
+              "Mood: Bright, hazy desert sunlight emerging from a dark cave interior.",
+              "Focus: Selling massive scale and atmospheric depth."
+            ]
+          },
+          {
+            label: "Pipeline / Workflow",
+            heading: "Natural Cave Framing & Layout",
+            content: "Cave rocks and boulders were placed to create a dark natural vignette that frames the sunlit towers outside.",
+            bullets: [
+              "Foreground cave overhang creates strong silhouette contrast.",
+              "Leading lines along the canyon floor direct attention to the central monoliths.",
+              "Clean sky silhouette gives visual rest around the hero structures."
+            ]
+          },
+          {
+            label: "Materials / Lighting",
+            heading: "Warm Sun vs. Cool Energy",
+            content: "Harsh directional desert sunlight carves rocky ridges while a cool glowing sphere anchors the sci-fi focal point.",
+            bullets: [
+              "Warm directional key light creates deep, readable cave shadows.",
+              "Atmospheric haze softens distant ridges and separates the ringed planet.",
+              "Cool blue emissive sphere pops cleanly against warm sandstone."
+            ]
+          },
+          {
+            label: "Optimization / Details",
+            heading: "Three-Layer Depth Readability",
+            content: "Structured placement separates the scene into clear foreground, midground, and background planes.",
+            bullets: [
+              "Foreground: Layered dark boulders for immediate parallax.",
+              "Midground: Towering weathered sci-fi pillars arranged in a rhythmic arc.",
+              "Background: Distant ringed planet establishes massive planetary scale."
+            ]
+          }
+        ]
+      },
+      hydrant: {
+        folder: "images/hydrant",
+        heroImage: "images/hydrant/01.jpg",
+        gallery: [
+          "images/hydrant/01.jpg",
+          "images/hydrant/02.jpg",
+          "images/hydrant/03.jpg",
+          "images/hydrant/04.jpg"
+        ],
+        title: "The Last Hydrant",
+        badge: "Lighting, Mood & Set Dressing",
+        badgeClass: "bg-teal-500/20 text-teal-300 border-teal-500/30",
+        tools: "Unreal Engine 5 (External 3D Assets)",
+        tabs: [
+          {
+            label: "Overview",
+            heading: "Post-Rain Urban Night Alley",
+            content: "Using external urban assets, I designed the night lighting, mood, and set dressing in UE5 to turn a quiet street corner into a cinematic hero shot.",
+            bullets: [
+              "Role: Lighting direction, color balance, hydrant placement, and curb dressing.",
+              "Mood: Moody, damp post-rain urban night atmosphere.",
+              "Focal Point: Isolated red fire hydrant anchored against a graffiti wall."
+            ]
+          },
+          {
+            label: "Pipeline / Workflow",
+            heading: "Hero Placement & Set Dressing",
+            content: "Positioned the hydrant and surrounding urban props to establish a strong central focal point.",
+            bullets: [
+              "Hydrant centered against high-contrast graffiti and weathered posters.",
+              "Foliage breakup along the curb softens straight concrete edges.",
+              "Dark outer vignette pulls focus straight toward the center of the frame."
+            ]
+          },
+          {
+            label: "Materials / Lighting",
+            heading: "Teal Streetlamp & Warm Contrast",
+            content: "Complementary cool and warm light sources separate the hero prop clearly from the dark background.",
+            bullets: [
+              "Cool Key Light: Teal streetlamp casting soft falloff down the wall.",
+              "Warm Accent: Low curb/hydrant glow highlighting the chipped red metal.",
+              "Graffiti Wall: Rough matte concrete absorbs bounce light cleanly."
+            ]
+          },
+          {
+            label: "Optimization / Details",
+            heading: "Wet Asphalt Reflections",
+            content: "Curbside details and puddle roughness values tie the foreground and background lights together.",
+            bullets: [
+              "Wet Asphalt: Low-roughness puddles double teal and red light reflections.",
+              "Hero Hydrant: Semi-gloss chipped red paint catches crisp rim light.",
+              "Grounding: Balanced contact shadows seat the hydrant firmly on the sidewalk."
+            ]
+          }
+        ]
+      }
+    };
+
+    let currentProject = null;
+
+    // Filter Projects
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const projectCards = document.querySelectorAll('.project-card');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+
+        projectCards.forEach(card => {
+          if (filter === 'all' || card.dataset.category === filter) {
+            card.style.display = 'flex';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Open Project Breakdown Modal
+    function openProjectModal(projectKey) {
+      const data = PROJECTS[projectKey];
+      if (!data) return;
+      currentProject = data;
+
+      document.getElementById('modal-title').textContent = data.title;
+      document.getElementById('modal-tools').textContent = data.tools;
+      const badge = document.getElementById('modal-badge');
+      badge.textContent = data.badge;
+      badge.className = `inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border mb-1.5 ${data.badgeClass}`;
+
+      // Load main project image from local folder
+      const mainImg = document.getElementById('modal-main-image');
+      const fallback = document.getElementById('modal-image-fallback');
+      const fallbackText = document.getElementById('modal-fallback-text');
+      fallback.classList.add('hidden');
+      mainImg.style.display = 'block';
+      mainImg.src = data.heroImage;
+      mainImg.alt = `${data.title} — Main Render`;
+      fallbackText.textContent = `Add ${data.heroImage}`;
+
+      // Populate extra gallery thumbnails strictly from project's exact filenames
+      const galleryEl = document.getElementById('modal-gallery');
+      const extraImages = data.gallery.filter(src => src !== data.heroImage);
+      if (extraImages.length > 0) {
+        galleryEl.className = 'mt-3 grid grid-cols-3 gap-3';
+        galleryEl.innerHTML = extraImages.map(src => {
+          const label = src.split('/').pop();
+          return `
+            <button type="button" onclick="swapModalImage('${src}', '${data.title} — ${label}')" class="group relative h-20 sm:h-24 rounded-lg overflow-hidden border border-white/10 hover:border-amber-400/70 bg-[#0d121d] transition">
+              <img src="${src}" alt="${data.title} ${label}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.parentElement.style.display='none';" />
+            </button>
+          `;
+        }).join('');
+      } else {
+        galleryEl.innerHTML = '';
+        galleryEl.className = 'hidden';
+      }
+
+      const tabsEl = document.getElementById('modal-tabs');
+      tabsEl.innerHTML = data.tabs.map((tab, i) => `
+        <button onclick="selectModalTab(${i})" class="modal-tab ${i === 0 ? 'active' : ''} whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-medium text-slate-400 hover:text-white border-b-2 border-transparent transition">
+          ${i + 1}. ${tab.label}
+        </button>
+      `).join('');
+
+      selectModalTab(0);
+      document.getElementById('project-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (typeof lucide !== 'undefined') lucide.createIcons();
+    }
+
+    function swapModalImage(src, altText) {
+      const mainImg = document.getElementById('modal-main-image');
+      const fallback = document.getElementById('modal-image-fallback');
+      fallback.classList.add('hidden');
+      mainImg.style.display = 'block';
+      mainImg.src = src;
+      mainImg.alt = altText;
+    }
+
+    function selectModalTab(index) {
+      if (!currentProject) return;
+      const tab = currentProject.tabs[index];
+      document.querySelectorAll('.modal-tab').forEach((el, i) => {
+        el.classList.toggle('active', i === index);
+      });
+
+      const bodyEl = document.getElementById('modal-body');
+      bodyEl.innerHTML = `
+        <div>
+          <h4 class="font-display text-2xl font-bold text-amber-400 mb-2">${tab.heading}</h4>
+          <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-5">${tab.content}</p>
+          <div class="rounded-xl bg-white/5 border border-white/10 p-5">
+            <ul class="space-y-3 text-sm text-slate-200">
+              ${tab.bullets.map(b => `
+                <li class="flex items-start gap-3">
+                  <i class="fa-solid fa-diamond text-[10px] text-amber-400 mt-1.5"></i>
+                  <span>${b}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeProjectModal() {
+      document.getElementById('project-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // Close modal on backdrop click or Escape key
+    document.getElementById('project-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'project-modal') closeProjectModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeProjectModal();
+    });
+
+    // Copy Email using execCommand fallback for iFrame safety
+    function copyEmail() {
+      const email = 'sanjayd262005@gmail.com';
+      const tempInput = document.createElement('textarea');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied: ' + email);
+      } catch (err) {
+        showToast('Email: ' + email);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Toast Helper
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('translate-y-10', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-10', 'opacity-0');
+      }, 2600);
+    }
+
+    // Mobile Menu Toggle
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+  </script>
+</body>
+</html>
